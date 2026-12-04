@@ -479,7 +479,6 @@ export const baseTheme = EditorView.theme(
 		},
 		// The row the cursor keeps on screen though the filter hides it.
 		'.cm-table-block tr.cm-row-out .cm-cell-v': { opacity: '0.4' },
-		'.cm-table-block tr.cm-row-out td:first-child': { boxShadow: 'inset 2px 0 0 var(--text-4)' },
 		// Natural widths are measured with the table laid out freely.
 		'.cm-table-block table.cm-table-measure': { tableLayout: 'auto !important', width: 'max-content !important' },
 		'.cm-table-measure :is(th, td)': { whiteSpace: 'nowrap' },

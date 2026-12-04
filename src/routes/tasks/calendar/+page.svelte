@@ -11,8 +11,10 @@
 		topLevel,
 		isOverdue,
 		dueTimeValue,
+		projects,
 		type Task
 	} from '$lib/stores/tasks';
+	import { projectStyle, colorVar } from '$lib/projects';
 	import { projectName, selectTasks } from '$lib/taskModel';
 	import { connectCalendar } from '$lib/auth-client';
 	import { eventOnDay, eventStart, type CalendarEvent, type CalendarSource } from '$lib/calendar';
@@ -330,6 +332,10 @@
 	let dragId = $state<string | null>(null);
 	let overDay = $state<string | null>(null);
 
+	// A task's project color, as a faint background; Quotidian tasks stay untinted.
+	const tint = (t: Task) =>
+		t.project ? colorVar(projectStyle(t.project, $projects.find((p) => p.path === t.project)).color) : undefined;
+
 	function dragStart(t: Task, e: DragEvent) {
 		dragId = t.id;
 		if (e.dataTransfer) {
@@ -448,6 +454,7 @@
 							{@const t = it.t}
 							<span
 								class="ev task"
+								style:--pc={tint(t)}
 								class:over={isOverdue(t)}
 								class:done={t.status === 'done'}
 								title={t.title}
@@ -502,6 +509,7 @@
 			{#each selectedTasks as t (t.id)}
 				<div
 					class="ag-row t"
+					style:--pc={tint(t)}
 					class:done={t.status === 'done'}
 					class:over={isOverdue(t)}
 					class:on={$openTaskId === t.id}
@@ -735,13 +743,13 @@
 		padding: 0 6px;
 		background: color-mix(in srgb, var(--ev-c) 16%, #000);
 		color: color-mix(in srgb, var(--ev-c) 55%, #fff);
-		box-shadow: inset 2px 0 0 var(--ev-c);
 	}
 	.ev.task {
 		cursor: pointer;
+		background: color-mix(in srgb, var(--pc, transparent) 14%, transparent);
 	}
 	.ev.task:hover {
-		background: var(--hover);
+		background: color-mix(in srgb, var(--pc, var(--text-4)) 24%, transparent);
 	}
 	.ev.task.over,
 	.ev.task.over .ic,
@@ -825,21 +833,21 @@
 		border-bottom: 1px solid var(--line);
 		align-items: start;
 	}
-	.ag-row.g {
-		box-shadow: inset 2px 0 0 var(--ev, var(--blue));
+	.ag-row.g .src .material-symbols-outlined {
+		color: var(--ev, var(--blue));
 	}
 	.ag-row.t {
-		box-shadow: inset 2px 0 0 var(--accent);
 		cursor: pointer;
+		background: color-mix(in srgb, var(--pc, transparent) 10%, transparent);
 	}
 	.ag-row.t:hover {
-		background: var(--raise);
+		background: color-mix(in srgb, var(--pc, var(--text-4)) 18%, transparent);
 	}
 	.ag-row.t.on {
 		background: var(--press);
 	}
-	.ag-row.t.over {
-		box-shadow: inset 2px 0 0 var(--red);
+	.ag-row.t.over .tm {
+		color: var(--red);
 	}
 	.ag-row .tm {
 		padding-top: 2px;
