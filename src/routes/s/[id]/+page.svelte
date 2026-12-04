@@ -530,11 +530,9 @@
 		border-radius: 4px;
 	}
 	.paper :global(blockquote) {
-		background: #f5f5f5;
-		border: 1px solid #ddd;
-		border-left: 3px solid #1a53d6;
-		border-radius: 0 6px 6px 0;
-		padding: 0.6rem 1rem;
+		border-left: 3px solid #ddd;
+		color: #555;
+		padding: 0.2rem 1rem;
 		margin: 1em 0;
 	}
 	.paper :global(pre.print-code) {
@@ -574,7 +572,6 @@
 		max-width: 100%;
 	}
 	.paper :global(.callout) {
-		border-left: 4px solid var(--callout-accent, #448aff);
 		background: var(--callout-bg, rgba(68, 138, 255, 0.1));
 		border-radius: 6px;
 		padding: 0.6rem 0.9rem;

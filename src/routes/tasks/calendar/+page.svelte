@@ -735,7 +735,6 @@
 		padding: 0 6px;
 		background: color-mix(in srgb, var(--ev-c) 16%, #000);
 		color: color-mix(in srgb, var(--ev-c) 55%, #fff);
-		box-shadow: inset 2px 0 0 var(--ev-c);
 	}
 	.ev.task {
 		cursor: pointer;
@@ -825,11 +824,10 @@
 		border-bottom: 1px solid var(--line);
 		align-items: start;
 	}
-	.ag-row.g {
-		box-shadow: inset 2px 0 0 var(--ev, var(--blue));
+	.ag-row.g .src .material-symbols-outlined {
+		color: var(--ev, var(--blue));
 	}
 	.ag-row.t {
-		box-shadow: inset 2px 0 0 var(--accent);
 		cursor: pointer;
 	}
 	.ag-row.t:hover {
@@ -838,8 +836,8 @@
 	.ag-row.t.on {
 		background: var(--press);
 	}
-	.ag-row.t.over {
-		box-shadow: inset 2px 0 0 var(--red);
+	.ag-row.t.over .tm {
+		color: var(--red);
 	}
 	.ag-row .tm {
 		padding-top: 2px;

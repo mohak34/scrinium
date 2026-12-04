@@ -126,7 +126,6 @@
 		max-width: 100%;
 	}
 	.doc :global(.callout) {
-		border-left: 3px solid var(--callout-accent, var(--accent));
 		background: var(--callout-bg, var(--hover));
 		border-radius: var(--r-md);
 		padding: 0.6rem 0.9rem;

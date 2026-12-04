@@ -479,7 +479,6 @@ export const baseTheme = EditorView.theme(
 		},
 		// The row the cursor keeps on screen though the filter hides it.
 		'.cm-table-block tr.cm-row-out .cm-cell-v': { opacity: '0.4' },
-		'.cm-table-block tr.cm-row-out td:first-child': { boxShadow: 'inset 2px 0 0 var(--text-4)' },
 		// Natural widths are measured with the table laid out freely.
 		'.cm-table-block table.cm-table-measure': { tableLayout: 'auto !important', width: 'max-content !important' },
 		'.cm-table-measure :is(th, td)': { whiteSpace: 'nowrap' },
@@ -589,18 +588,17 @@ export const baseTheme = EditorView.theme(
 			paddingLeft: '1em'
 		},
 		// Callouts: per-line backgrounds form the box (line decorations, so
-		// no height-map risk). Flat tint with a left rule in the kind color.
+		// no height-map risk). A flat tint box; the title and icon carry the kind color.
 		'.cm-callout': {
 			backgroundColor: 'var(--callout-bg)',
-			borderLeft: '2px solid var(--callout-accent)',
 			paddingLeft: '1em',
 			paddingRight: '1em',
 			fontFamily: 'var(--font-ui)',
 			fontSize: '0.9em',
 			color: 'var(--text-2)'
 		},
-		'.cm-callout-first': { paddingTop: '0.55em', borderTopRightRadius: '6px' },
-		'.cm-callout-last': { paddingBottom: '0.55em', borderBottomRightRadius: '6px' },
+		'.cm-callout-first': { paddingTop: '0.55em', borderTopLeftRadius: '6px', borderTopRightRadius: '6px' },
+		'.cm-callout-last': { paddingBottom: '0.55em', borderBottomLeftRadius: '6px', borderBottomRightRadius: '6px' },
 		'.cm-callout-body': { paddingTop: '0.1em' },
 		'.cm-callout-title': { fontWeight: '700', color: 'var(--callout-accent)' },
 		'.cm-callout-marker': {
