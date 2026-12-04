@@ -191,6 +191,7 @@
 		break-inside: avoid;
 	}
 	.paper :global(.callout) {
+		border-left: 4px solid var(--callout-accent, #448aff);
 		background: var(--callout-bg, rgba(68, 138, 255, 0.1));
 		border-radius: 6px;
 		padding: 0.6rem 0.9rem;
