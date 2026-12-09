@@ -126,13 +126,24 @@ function applyEdits(content: string, edits: { from: number; to: number; text: st
 	return out;
 }
 
+// The last parse of each note by path. Backlinks and archive review run
+// noteLinks over the whole vault on every request, and the parse is the
+// slow part; text compares are cheap, so only changed notes parse again.
+const scans = new Map<string, { content: string; links: Link[]; wikis: Wikilink[] }>();
+
 /**
  * Vault paths a note links to, by either kind of link, outside code.
  * `[[#heading]]` links to the note itself. Unresolved wikilinks are left
  * out; a markdown link counts whether or not its file exists.
  */
 export function noteLinks(content: string, notePath: string, links: WikiResolver): Array<{ from: number; to: number; target: string }> {
-	const { links: md, wikis } = scan(content, dirOf(notePath));
+	let hit = scans.get(notePath);
+	if (hit?.content !== content) {
+		if (scans.size >= 5000) scans.clear();
+		hit = { content, ...scan(content, dirOf(notePath)) };
+		scans.set(notePath, hit);
+	}
+	const { links: md, wikis } = hit;
 	const out: Array<{ from: number; to: number; target: string }> = md.map((l) => ({ from: l.from, to: l.to, target: l.target }));
 	for (const w of wikis) {
 		const target = w.target ? links.resolve(w.target) : notePath;

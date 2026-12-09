@@ -512,7 +512,9 @@ State channels you will touch:
   `src/lib/relink.ts` is the one link scanner: relative markdown link
   destinations (`[t](url)`, `![a](url)`, `[ref]: url`) and wikilinks, found
   with the editor's Lezer parser so code is never touched. `noteLinks`
-  lists where a note's links go (backlinks, archive review). `relinkNote`
+  lists where a note's links go (backlinks, archive review) and keeps
+  each note's last parse by path, so whole-vault scans only reparse
+  notes whose text changed. `relinkNote`
   fixes links after a move; wikilinks need resolvers for the vault before
   and after it, since a move can also hand a bare name to another note
   (old links then get pinned by path). `renamePath` in vault.ts runs it
