@@ -42,9 +42,11 @@ const pagination = (size: number) => ({
 });
 const nextPage = 'If the result count equals limit, add limit to offset and request the next page.';
 
-function folderPrefix(folder?: string) {
-	const dir = folder?.replace(/^\/+|\/+$/g, '');
-	return dir ? `${dir}/` : '';
+function folderPrefix(folder = '') {
+	let start = 0, end = folder.length;
+	while (folder[start] === '/') start++;
+	while (end > start && folder[end - 1] === '/') end--;
+	return start < end ? `${folder.slice(start, end)}/` : '';
 }
 
 const INSTRUCTIONS = `Scrinium is a personal notes and tasks app. Notes are markdown files in a vault, addressed by vault-relative path ending in .md. A note's title is its frontmatter "title:" when it has one, else its first "# " heading, and should match the filename. Use [[Note name]] to link notes and #tag for tags.
