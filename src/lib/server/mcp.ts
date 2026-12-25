@@ -59,7 +59,8 @@ Dates are ISO 8601 with a UTC offset. An all-day due date is midnight in the use
 
 For "what is on today" questions call get_agenda once. Before creating a task, search with list_tasks(query) to avoid duplicates. delete_note moves notes to the trash, where restore_from_trash can bring them back. archive_note puts a note or folder away without deleting it: archived notes leave the vault tree and plain search, are read-only, and come back with unarchive_note. search_notes with include_archived finds them; read_note reads them by the path it returns.`;
 
-const iso = (ms: number | null) => (ms == null ? null : new Date(ms).toISOString());
+// REST accepts finite timestamps beyond Date's range. toJSON returns null for those.
+const iso = (ms: number | null) => (ms == null ? null : new Date(ms).toJSON());
 const ms = (v: string | null | undefined) => (v == null ? v : Date.parse(v));
 
 // Agent-facing task shape: readable timestamps, no UI-only columns.
@@ -781,7 +782,7 @@ export function createMcpServer(fetch: Fetch, origin: string, onWrite: OnWrite =
 			const weekEnd = dayOf(now + 7 * 86400000);
 			// Same tasks as the All board: project backlogs stay off it.
 			const open = selectTasks(await allTasks(), 'all').filter((t) => t.status !== 'done');
-			const dated = open.filter((t) => t.due_at != null).sort((a, b) => a.due_at! - b.due_at!);
+			const dated = open.filter((t) => iso(t.due_at) !== null).sort((a, b) => a.due_at! - b.due_at!);
 			const day = (t: TaskRow) => dayOf(t.due_at!);
 			return result({
 				today,

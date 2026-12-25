@@ -17,6 +17,7 @@ const tasks = Array.from({ length: 102 }, (_, i): TaskRow => ({
 	waiting_on: null, waiting_since: null, link_count: 0, position: i,
 	created_at: 0, updated_at: 1, gcal_event_id: null
 }));
+tasks[0].due_at = 1e16;
 
 async function setup() {
 	const vite = await createServer({
@@ -81,6 +82,16 @@ test('list_tasks searches detail and filters done tasks before paging and projec
 	};
 	assert.deepEqual(JSON.parse(await call('list_tasks', { ...args, include_detail: true })), [full]);
 	assert.deepEqual(JSON.parse(await call('get_task', { id: '3' })), { ...full, notes: [], subtasks: [] });
+});
+
+test('out-of-range dates leave tasks readable and out of dated agenda groups', async () => {
+	const [summary] = JSON.parse(await call('list_tasks', { limit: 1 }));
+	assert.equal(summary.id, '0');
+	assert.ok(!('due' in summary));
+	const [full] = JSON.parse(await call('list_tasks', { limit: 1, include_detail: true }));
+	assert.equal(full.due, null);
+	const agenda = JSON.parse(await call('get_agenda', { timezone: 'UTC' }));
+	assert.deepEqual(agenda.overdue.map((t: { id: string }) => t.id), ['3']);
 });
 
 test('list tools reject invalid page bounds and argument types', async () => {
