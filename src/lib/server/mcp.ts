@@ -36,6 +36,16 @@ const NotePath = z
 	.min(1)
 	.refine((p) => !p.split('/').includes('..'), 'Paths stay inside the vault')
 	.describe('Vault-relative path, e.g. "Uni/DSA/Lecture 3.md"');
+const pagination = (size: number) => ({
+	limit: z.number().int().min(1).max(100).default(size),
+	offset: z.number().int().min(0).default(0)
+});
+const nextPage = 'If the result count equals limit, add limit to offset and request the next page.';
+
+function folderPrefix(folder?: string) {
+	const dir = folder?.replace(/^\/+|\/+$/g, '');
+	return dir ? `${dir}/` : '';
+}
 
 const INSTRUCTIONS = `Scrinium is a personal notes and tasks app. Notes are markdown files in a vault, addressed by vault-relative path ending in .md. A note's title is its frontmatter "title:" when it has one, else its first "# " heading, and should match the filename. Use [[Note name]] to link notes and #tag for tags.
 
@@ -70,13 +80,18 @@ function taskOut(t: TaskRow) {
 	};
 }
 
+function taskSummary(t: TaskRow) {
+	const { detail, created, updated, ...summary } = taskOut(t);
+	return Object.fromEntries(Object.entries(summary).filter(([, value]) => value !== null));
+}
+
 // Base64 rides inside one JSON request that is parsed whole, so it is held
 // in memory several times over. Larger files go through the streaming
 // route with curl (see upload_attachment's description).
 const MAX_INLINE_BYTES = 5 * 1024 * 1024;
 
 const result = (data: unknown) => ({
-	content: [{ type: 'text' as const, text: typeof data === 'string' ? data : JSON.stringify(data, null, 2) }]
+	content: [{ type: 'text' as const, text: typeof data === 'string' ? data : JSON.stringify(data) }]
 });
 
 const enc = (p: string) => p.replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
@@ -136,12 +151,19 @@ export function createMcpServer(fetch: Fetch, origin: string, onWrite: OnWrite =
 	server.registerTool(
 		'list_notes',
 		{
-			description: 'List every markdown note in the vault with its last-modified time.',
+			description: `List markdown note paths and last-modified times (limit 50, offset 0 by default). ${nextPage}`,
+			inputSchema: {
+				...pagination(50),
+				folder: NotePath.optional().describe('Only notes in this folder and its subfolders')
+			},
 			annotations: readOnly
 		},
-		async () => {
+		async ({ folder, limit, offset }) => {
 			const rows = await getJson<{ path: string; updatedAt: number }[]>('/api/notes/manifest');
-			return result(rows.map((r) => ({ path: r.path, updated: iso(Math.round(r.updatedAt)) })));
+			const prefix = folderPrefix(folder);
+			const matches = prefix ? rows.filter((r) => r.path.startsWith(prefix)) : rows;
+			const page = matches.slice(offset, offset + limit);
+			return result(page.map((r) => ({ path: r.path, updated: iso(Math.round(r.updatedAt)) })));
 		}
 	);
 
@@ -491,8 +513,8 @@ export function createMcpServer(fetch: Fetch, origin: string, onWrite: OnWrite =
 				}
 			};
 			walk(await getJson<VaultEntry[]>('/api/tree'));
-			const dir = folder?.replace(/^\/+|\/+$/g, '');
-			return result(dir ? out.filter((p) => p.startsWith(`${dir}/`) && p !== `${dir}/`) : out);
+			const prefix = folderPrefix(folder);
+			return result(prefix ? out.filter((p) => p.startsWith(prefix) && p !== prefix) : out);
 		}
 	);
 
@@ -552,8 +574,10 @@ export function createMcpServer(fetch: Fetch, origin: string, onWrite: OnWrite =
 		'list_tasks',
 		{
 			description:
-				'List tasks, open ones by default. Filters combine. query matches title and detail, case-insensitive.',
+				`List task summaries, open by default (limit 30, offset 0). Filters combine. query matches title and detail, case-insensitive. ${nextPage}`,
 			inputSchema: {
+				...pagination(30),
+				include_detail: z.boolean().default(false).describe('Return full tasks including detail, created, updated and null fields'),
 				query: z.string().optional(),
 				status: Status.optional(),
 				note_path: NotePath.optional().describe('Only tasks linked to this note'),
@@ -563,7 +587,7 @@ export function createMcpServer(fetch: Fetch, origin: string, onWrite: OnWrite =
 			},
 			annotations: readOnly
 		},
-		async ({ query, status, note_path, parent_id, project, include_done }) => {
+		async ({ query, status, note_path, parent_id, project, include_done, limit, offset, include_detail }) => {
 			let rows = note_path
 				? await getJson<TaskRow[]>(`/api/tasks?note=${encodeURIComponent(note_path)}`)
 				: await allTasks();
@@ -575,7 +599,7 @@ export function createMcpServer(fetch: Fetch, origin: string, onWrite: OnWrite =
 					(project === undefined || t.project === (project || null)) &&
 					(!q || t.title.toLowerCase().includes(q) || t.detail.toLowerCase().includes(q))
 			);
-			return result(rows.map(taskOut));
+			return result(rows.slice(offset, offset + limit).map(include_detail ? taskOut : taskSummary));
 		}
 	);
 
