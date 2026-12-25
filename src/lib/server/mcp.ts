@@ -1,3 +1,4 @@
+import { posix } from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { DOING_LIMIT, PRIORITIES, STATUSES, selectTasks } from '$lib/taskModel';
@@ -664,7 +665,9 @@ export function createMcpServer(fetch: Fetch, origin: string, onWrite: OnWrite =
 				})
 			).json()) as TaskRow;
 			onWrite('create_task', row.title);
-			return result(taskOut({ ...row, link_count: note_paths?.length ?? 0 }));
+			// POST returns the row before its links are added. Count distinct vault paths.
+			const links = new Set(note_paths?.map((p) => posix.resolve('/', p.trim())));
+			return result(taskOut({ ...row, link_count: links.size }));
 		}
 	);
 

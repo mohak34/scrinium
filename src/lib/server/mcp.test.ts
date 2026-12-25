@@ -28,8 +28,9 @@ async function setup() {
 	});
 	after(() => vite.close());
 	const { createMcpServer } = await vite.ssrLoadModule('/src/lib/server/mcp.ts') as typeof import('./mcp.ts');
-	const server = createMcpServer(async (path) => {
+	const server = createMcpServer(async (path, init) => {
 		if (path === '/api/notes/manifest') return Response.json(notes.map((path) => ({ path, updatedAt: 0 })));
+		if (path === '/api/tasks' && init?.method === 'POST') return Response.json(tasks[3], { status: 201 });
 		if (path === '/api/tasks') return Response.json(tasks);
 		if (path === '/api/tasks/3/links') return Response.json([]);
 		throw new Error(`Unexpected request: ${path}`);
@@ -92,6 +93,14 @@ test('out-of-range dates leave tasks readable and out of dated agenda groups', a
 	assert.equal(full.due, null);
 	const agenda = JSON.parse(await call('get_agenda', { timezone: 'UTC' }));
 	assert.deepEqual(agenda.overdue.map((t: { id: string }) => t.id), ['3']);
+});
+
+test('create_task counts each linked note once across equivalent paths', async () => {
+	const task = JSON.parse(await call('create_task', {
+		title: 'Task 3', note_paths: ['Lab/A.md', 'Lab/A.md', ' /Lab//./A.md ', 'Lab/D.md']
+	}));
+	assert.equal(task.linked_notes, 2);
+	assert.equal(task.detail, 'Find me');
 });
 
 test('list tools reject invalid page bounds and argument types', async () => {
