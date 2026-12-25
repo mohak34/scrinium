@@ -56,6 +56,10 @@ The server has these tools:
 - Tasks: `list_tasks`, `get_task`, `create_task`, `update_task`, `delete_task`, `link_task_to_note`, `unlink_task_from_note`, `get_agenda`
 - Projects: `list_projects`, `create_project`, `remove_project` (`list_tasks` takes `project`, `""` for Quotidian)
 
+`list_notes` returns 50 notes per page by default. Use `folder` to include only that folder and its subfolders. `list_tasks` returns 30 summaries per page by default. `query` still searches task details. Set `include_detail: true` for full tasks, including creation and update times and null fields.
+
+Both tools apply filters before paging. Set `limit` to 1–100 and start at `offset: 0`. When a page contains `limit` items, add `limit` to `offset` and request the next page with the same filters.
+
 ## Deployment
 
 Scrinium runs as one Node process behind Caddy. Build it with `bun run build`. The output goes to `build/`, and `node build/index.js` starts it.
